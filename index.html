@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giveaway winner picker</title>
+<meta name="description" content="A giveaway winner picker for Instagram and TikTok comment contests. Paste post links to load every comment with profile photos, set rules like minimum tagged friends and minimum comments, then draw winners with a spinning reel of profile avatars, a countdown and confetti. Works like a raffle or sorteo app, with backup winners and a copyable results summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7f9,#14080e);--card:light-dark(#ffffff,#22111a);--ink:light-dark(#1d0c15,#fbeef3);--mute:light-dark(#7b5c6a,#c3a3b1);--line:light-dark(#f2d6e0,#3b2230);--pink:#e8336f;--pink2:#ff7a45;--gold:#ffc23d;--ok:#17a26a;--bad:#d23a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(120deg,var(--pink),var(--pink2));color:#fff;padding:26px 0 90px}
+.top .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none}
+.top h1{font-size:clamp(30px,5vw,46px);font-weight:900}
+.top p{margin:4px 0 0;opacity:.92}
+.pill{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8336f"/><stop offset="1" stop-color="#ff7a45"/></linearGradient></defs><path fill="url(#g)" d="M20 7h-2.2A3 3 0 0 0 12 4.2 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h.5v7a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7h.5a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Zm-5-1a1 1 0 1 1 0 2h-2a2 2 0 0 1 2-2Zm-6 0a2 2 0 0 1 2 2H9a1 1 0 1 1 0-2Zm2 14H6.5v-8H11Zm0-10H5V9h6Zm6.5 10H13v-8h4.5Zm1.5-10h-6V9h6Z"/></svg>
+      </div>
+      <div><h1>Giveaway winner picker</h1><p>Paste your post links, set your rules, draw a fair winner.</p></div>
+    </div>
+    <span class="pill" id="hdrStat">Paste a link to start</span>
+  </div>
+</header>
+
+<style>
+main.wrap{margin-top:-64px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start;padding-bottom:40px}
+@media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 14px 40px rgba(120,20,60,.10)}
+.card+.card{margin-top:20px}
+.card h2{font-size:22px;font-weight:800;display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.num{width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.in{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);min-height:46px}
+.in:focus{border-color:var(--pink);outline:none}
+textarea.in{min-height:190px;resize:vertical;font-size:15px;line-height:1.45}
+.hint{color:var(--mute);font-size:13.5px;margin:8px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{border:0;border-radius:14px;padding:11px 16px;min-height:44px;font-weight:700;background:var(--bg);border:1.5px solid var(--line)}
+.btn:hover{border-color:var(--pink)}
+.tip{background:light-dark(#fff1f5,#2c1421);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:12px}
+.tip b{color:var(--pink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.step button{width:46px;height:46px;border:0;background:none;font-size:22px;font-weight:700;color:var(--pink)}
+.step input{flex:1;border:0;background:none;text-align:center;font-weight:800;font-size:18px;width:100%;padding:0}
+.step input:focus{outline:none}
+.tog{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.tog span{font-size:15px}.tog small{display:block;color:var(--mute);font-size:13px}
+.sw{appearance:none;width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw:checked{background:var(--pink)}.sw:checked::after{left:23px}
+</style>
+<main class="wrap">
+<div>
+  <section class="card">
+    <h2><span class="num">1</span>Your posts</h2>
+    <label for="links">Instagram or TikTok links, one per line</label>
+    <textarea class="in" id="links" style="min-height:110px" placeholder="https://www.instagram.com/reel/...&#10;https://www.tiktok.com/@you/video/..."></textarea>
+    <div class="grid2" style="margin-top:14px">
+      <div><label for="host">Your accounts (excluded)</label><input class="in" id="host" value="katystylist_" placeholder="katystylist_"></div>
+      <div><label for="code">Access code</label><input class="in" id="code" type="password" autocomplete="off" placeholder="The code you set in Vercel"></div>
+    </div>
+    <div class="row"><button class="go" id="load" style="margin-top:4px">Load comments</button></div>
+    <div id="loadMsg" class="hint" aria-live="polite"></div>
+    <div id="runs" class="runs"></div>
+  </section>
+<style>.runs{display:grid;gap:8px;margin-top:10px}.run{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}.run b{font-weight:700}.run span{color:var(--mute);overflow-wrap:anywhere}.run .ok{color:var(--ok)}.run .bad{color:var(--bad)}</style>
+
+  <section class="card">
+    <h2><span class="num">2</span>Extra comments (optional)</h2>
+    <label for="raw">Comments</label>
+    <textarea class="in" id="raw" placeholder="Paste here. Works with comments copied straight from Instagram on desktop, or a list like:&#10;maria.style: Love this! @ana @bea&#10;jess_dallas, I want it @kim"></textarea>
+    <div class="row">
+            <button class="btn" id="clear">Clear</button>
+      <span class="hint" id="parseMsg" style="margin:0"></span>
+    </div>
+    <p class="hint">Loaded comments go straight into the draw. Use this box only to add comments by hand.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>Giveaway rules</h2>
+    <div class="grid2">
+      <div><label id="lblTags">Minimum friends tagged per person</label><div class="step" data-for="minTags"><button aria-label="Less">−</button><input id="minTags" type="number" min="0" value="1" inputmode="numeric"><button aria-label="More">+</button></div></div>
+      <div><label id="lblCom">Minimum comments per person</label><div class="step" data-for="minCom"><button aria-label="Less">−</button><input id="minCom" type="number" min="1" value="1" inputmode="numeric"><button aria-label="More">+</button></div></div>
+      <div><label>Winners</label><div class="step" data-for="nWin"><button aria-label="Less">−</button><input id="nWin" type="number" min="1" value="1" inputmode="numeric"><button aria-label="More">+</button></div></div>
+      <div><label>Backup winners</label><div class="step" data-for="nAlt"><button aria-label="Less">−</button><input id="nAlt" type="number" min="0" value="3" inputmode="numeric"><button aria-label="More">+</button></div></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div><label for="kw">Required word or hashtag (optional)</label><input class="in" id="kw" placeholder="#katygiveaway"></div>
+      <div><label for="excl">Exclude accounts (optional)</label><input class="in" id="excl" placeholder="brandaccount, mybestie"></div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="tog"><span>Every 2 different friends tagged is 1 entry<small>Tagging 6 different friends gives 3 entries. Everyone who qualifies gets at least 1. Off means one entry per person.</small></span><input type="checkbox" class="sw" id="multi" checked aria-label="Every 2 different friends tagged is 1 entry"></div>
+      <div class="tog"><span>Add up tags across all their comments<small>Friends tagged in different comments by the same person count together. A friend tagged twice counts once.</small></span><input type="checkbox" class="sw" id="group" checked aria-label="Add up tags across all their comments"></div>
+      <div class="tog"><span>Tags cannot be your account or excluded accounts<small>Tagging you or the brand does not count as tagging a friend</small></span><input type="checkbox" class="sw" id="noHostTag" checked aria-label="Tags cannot be your account"></div>
+    </div>
+  </section>
+</div>
+
+<style>
+.stage{position:sticky;top:16px}
+@media(max-width:900px){.stage{position:static}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--bg);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font:900 clamp(24px,4vw,34px)/1.1 Archivo,sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.hl b{color:var(--pink)}
+.reel{position:relative;height:178px;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#2a0b1b,#4a0f2c);box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
+.reel::before,.reel::after{content:"";position:absolute;top:0;bottom:0;width:22%;z-index:2;pointer-events:none}
+.reel::before{left:0;background:linear-gradient(90deg,#2a0b1b,transparent)}
+.reel::after{right:0;background:linear-gradient(-90deg,#3d0d25,transparent)}
+.marker{position:absolute;left:50%;top:10px;bottom:10px;width:124px;transform:translateX(-50%);border:3px solid var(--gold);border-radius:18px;z-index:3;box-shadow:0 0 24px rgba(255,194,61,.55)}
+.marker::before{content:"";position:absolute;left:50%;top:-12px;transform:translateX(-50%);border:10px solid transparent;border-top-color:var(--gold)}
+.track{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;gap:12px;will-change:transform}
+.tile{width:112px;flex:none;text-align:center;color:#fff}
+.tile .av{width:78px;height:78px;margin:0 auto 8px}
+.tile div:last-child{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.av{border-radius:50%;padding:3px;background:linear-gradient(45deg,#ffc23d,#e8336f,#a52ccf)}
+.av i{position:relative;overflow:hidden;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:3px solid #fff;font:800 26px Archivo,sans-serif;color:#fff;font-style:normal}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:#f6cfe0;text-align:center;padding:20px;z-index:1}
+.go{width:100%;margin-top:16px;border:0;border-radius:18px;min-height:62px;font:900 22px Archivo,sans-serif;color:#fff;background:linear-gradient(120deg,var(--pink),var(--pink2));box-shadow:0 10px 26px rgba(232,51,111,.4);transition:transform .15s}
+.go:hover{transform:translateY(-2px)}.go:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.sub{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.sub .btn{flex:1}
+</style>
+<div class="stage">
+  <section class="card">
+    <h2><span class="num">4</span>Ready to draw</h2>
+    <div class="stats">
+      <div class="stat"><b id="sCom">0</b><span>comments</span></div>
+      <div class="stat"><b id="sUsr">0</b><span>people</span></div>
+      <div class="stat hl"><b id="sEnt">0</b><span>entries</span></div>
+    </div>
+    <button class="go" id="toStage" disabled>Go to the draw</button>
+    <p class="hint" id="readyMsg">Load comments to unlock the draw screen.</p>
+  </section>
+
+<style>
+.wins{display:grid;gap:10px}
+.win{display:flex;gap:14px;align-items:center;padding:12px;border-radius:18px;background:var(--bg);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.win.main{background:linear-gradient(120deg,rgba(232,51,111,.14),rgba(255,194,61,.18));border:2px solid var(--gold)}
+.win .av{width:62px;height:62px;flex:none}.win .av i{font-size:21px}
+.win .tag{font-size:12px;font-weight:800;color:var(--pink);text-transform:none}
+.win h3{font-size:20px;font-weight:800;overflow-wrap:anywhere}
+.win h3 a{color:inherit;text-decoration:none}
+.win p{margin:2px 0 0;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+@media(max-width:640px){.win{flex-wrap:wrap}.wact{width:100%}}
+.wtx{flex:1}.wact{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chk{background:#fff;color:#c2185b;font-weight:700;border-radius:999px;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-size:14px}
+.mk{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-size:18px;font-weight:800}
+.mk[data-s=ok][aria-pressed=true]{background:#17a26a;border-color:#17a26a}.mk[data-s=no][aria-pressed=true]{background:#d23a3a;border-color:#d23a3a}
+.win.no{opacity:.5}.win.no h3{text-decoration:line-through}.win.ok{border:2px solid #17a26a}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.list{max-height:340px;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+.p{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.p .av{width:36px;height:36px;padding:2px;flex:none}.p .av i{font-size:13px;border-width:2px}
+.p b{display:block;overflow-wrap:anywhere}.p small{color:var(--mute);display:block;overflow-wrap:anywhere}
+.p .st{margin-left:auto;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;flex:none}
+.st.ok{background:rgba(23,162,106,.15);color:var(--ok)}.st.no{background:rgba(210,58,58,.13);color:var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+</style>
+  <section class="card">
+    <h2>Participants</h2>
+    <div class="row" style="margin-top:0">
+      <input class="in" id="q" placeholder="Search a username" style="flex:1 1 180px">
+      <div class="tabs" id="tabs"><button data-f="all" aria-pressed="true">All</button><button data-f="ok" aria-pressed="false">Qualified</button><button data-f="no" aria-pressed="false">Not qualified</button></div>
+    </div>
+    <div class="list" id="plist"><p class="hint">Participants show up here once comments are loaded.</p></div>
+  </section>
+</div>
+</main>
+
+<style>
+.sv{position:fixed;inset:0;z-index:40;overflow:auto;color:#fff;background:radial-gradient(1200px 700px at 50% -10%,#8a1747 0%,#3a0b22 45%,#14050d 100%)}
+.sv .in2{max-width:1100px;margin:0 auto;padding:18px 18px 40px;min-height:100%;display:flex;flex-direction:column}
+.svbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ghost{border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
+.ghost:hover{background:rgba(255,255,255,.16)}.ghost:disabled{opacity:.4;cursor:not-allowed}
+.svhead{text-align:center;margin:clamp(14px,4vh,40px) 0 clamp(16px,3vh,30px)}
+.svhead h2{font:900 clamp(36px,7vw,72px)/1 Archivo,sans-serif;background:linear-gradient(90deg,#fff,#ffd8e6 40%,#ffc23d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.svhead p{margin:10px 0 0;color:#f3c9d9;font-size:clamp(15px,2vw,19px)}
+.svhead p b{color:#ffc23d}
+.sv .reel{height:200px;border:1px solid rgba(255,255,255,.12)}
+.sv .go{max-width:520px;margin:24px auto 0;display:block;min-height:72px;font-size:clamp(22px,3vw,28px)}
+.sv .wins{max-width:720px;width:100%;margin:26px auto 0}
+.sv .win{background:rgba(255,255,255,.08)}
+.sv .win.main{background:linear-gradient(120deg,rgba(232,51,111,.35),rgba(255,194,61,.25))}
+.sv .win .tag{color:#ffc23d}.sv .win p{color:#f3c9d9}
+.sv .win.main .av{width:84px;height:84px}.sv .win.main h3{font-size:clamp(22px,3.5vw,32px)}
+</style>
+<section class="sv" id="sv" hidden>
+  <div class="in2">
+    <div class="svbar">
+      <button class="ghost" id="back">← Settings</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="copy" disabled>Copy results</button><button class="ghost" id="reset" disabled>Start over</button><button class="ghost" id="fs">Full screen</button></div>
+    </div>
+    <div class="svhead"><h2>Giveaway draw</h2><p id="svSub"></p></div>
+    <div class="reel" id="reel"><div class="marker"></div><div class="track" id="track"></div><div class="empty" id="empty">No entries yet</div></div>
+    <button class="go" id="go" disabled>Find a winner</button>
+    <div class="wins" id="wins"></div>
+  </div>
+</section>
+
+<style>
+.cd{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(20,4,12,.55);backdrop-filter:blur(4px);pointer-events:none}
+.cd b{font:900 min(40vw,220px)/1 Archivo,sans-serif;color:#fff;text-shadow:0 10px 40px rgba(232,51,111,.8);animation:cd .8s ease-out}
+@keyframes cd{from{transform:scale(1.8);opacity:0}30%{opacity:1}to{transform:scale(.9);opacity:.9}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:70}
+</style>
+<div class="cd" id="cd" hidden><b id="cdn">3</b></div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h%360};
+const av=u=>{const h=hue(u),p=pics.get(u);return `<div class="av"><i style="background:linear-gradient(135deg,hsl(${h} 70% 55%),hsl(${(h+50)%360} 75% 42%))">${esc((u.replace(/[^a-z0-9]/gi,'')[0]||'?').toUpperCase())}${p?`<img src="/api/avatar?u=${encodeURIComponent(p)}" alt="" loading="lazy" onerror="this.remove()">`:''}</i></div>`};
+
+const NOISE=/^(reply|replies|responder|see translation|ver traducci[oó]n|verified|verificado|edited|editado|like|me gusta|pinned|fijado|author|autor|creator|follow|following|seguir|more|ver m[aá]s|hide replies|ocultar respuestas|liked by .*|le gusta a .*|view (all )?\d*\s*repl(y|ies).*|ver \d+ respuestas.*|view replies.*|[·•]|\d+\s*(s|m|h|d|w|y|sem|min)|\d+\s*(likes?|me gusta)|just now|now|.*profile picture|.*foto del perfil.*|load more comments|add a comment.*)$/i;
+const USER=/^@?[a-z0-9._]{1,30}$/i;
+const DELIM=/^@?([A-Za-z0-9._]{1,30})\s*[:,\t|]\s*(.+)$/;
+
+function parse(text){
+  let lines=text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!NOISE.test(l));
+  if(lines[0]&&/username|usuario/i.test(lines[0])&&/comment|comentario|text/i.test(lines[0]))lines.shift();
+  const d=lines.filter(l=>DELIM.test(l)).length;
+  const out=[];
+  if(lines.length&&d/lines.length>=.6){
+    for(const l of lines){const m=l.match(DELIM);if(m)out.push({u:m[1].toLowerCase(),t:m[2].replace(/^"|"$/g,'')});else if(out.length)out[out.length-1].t+=' '+l}
+    return out;
+  }
+  let i=0;
+  while(i<lines.length){
+    const l=lines[i];
+    if(USER.test(l)&&i+1<lines.length){out.push({u:l.replace(/^@/,'').toLowerCase(),t:lines[i+1]});i+=2}
+    else{if(out.length)out[out.length-1].t+=' '+l;i++}
+  }
+  return out;
+}
+
+let loaded=[],pics=new Map(),plat=new Map(),comments=[],people=[],pool=[],winners=[],spinning=false,filter='all';
+const num=id=>Math.max(+$(id).min||0,parseInt($(id).value)||0);
+
+function compute(){
+  comments=loaded.concat(parse($('raw').value));
+  const hosts=$('host').value.split(/[\s,]+/).map(s=>s.replace(/^@/,'').toLowerCase()).filter(Boolean);
+  const excl=new Set($('excl').value.split(/[\s,]+/).map(s=>s.replace(/^@/,'').toLowerCase()).filter(Boolean));
+  hosts.forEach(h=>excl.add(h));
+  const minTags=num('minTags'),minCom=Math.max(1,num('minCom')),kw=$('kw').value.trim().toLowerCase();
+  const grp=$('group').checked,noHost=$('noHostTag').checked;
+  $('lblTags').textContent=grp?'Minimum friends tagged per person':'Minimum friends tagged per comment';
+  $('lblCom').textContent=grp?'Minimum comments per person':'Minimum qualifying comments per person';
+  const map=new Map();
+  for(const c of comments){
+    if(!map.has(c.u))map.set(c.u,{u:c.u,all:[],good:[],tagSet:new Set(),kwOk:!kw});
+    const p=map.get(c.u);p.all.push(c);
+    const tags=[...new Set((c.t.match(/@([A-Za-z0-9._]{1,30})/g)||[]).map(t=>t.slice(1).replace(/\.+$/,'').toLowerCase()))].filter(t=>t!==c.u&&!(noHost&&excl.has(t)));
+    const hasKw=!kw||c.t.toLowerCase().includes(kw);
+    if(hasKw)p.kwOk=true;
+    tags.forEach(t=>p.tagSet.add(t));
+    if(grp?(tags.length>0||minTags===0):(tags.length>=minTags&&hasKw))p.good.push(c);
+  }
+  people=[...map.values()].map(p=>{
+    let why='';const n=p.tagSet.size;
+    if(excl.has(p.u))why='Excluded account';
+    else if(!p.kwOk)why='Missing '+kw;
+    else if(grp){
+      if(n<minTags)why=`${n} of ${minTags} friends tagged`;
+      else if(p.all.length<minCom)why=`${p.all.length} of ${minCom} comments`;
+      if(!p.good.length)p.good=p.all.slice();
+    }else{
+      if(!p.good.length)why=`Needs ${minTags} tag${minTags==1?'':'s'} in one comment`;
+      else if(p.good.length<minCom)why=`${p.good.length} of ${minCom} comments`;
+    }
+    return {...p,ok:!why,why};
+  });
+  const won=new Set(winners.map(w=>w.u));
+  pool=[];
+  for(const p of people)if(p.ok&&!won.has(p.u)){const n=$('multi').checked?Math.max(1,Math.floor(p.tagSet.size/2)):1;for(let k=0;k<n;k++)pool.push(p)}
+  render();
+}
+
+function render(){
+  $('sCom').textContent=comments.length;$('sUsr').textContent=people.length;$('sEnt').textContent=pool.length;
+  $('hdrStat').textContent=comments.length?`${comments.length} comments from ${people.length} people`:'No comments loaded yet';
+  $('parseMsg').textContent=$('raw').value.trim()?(comments.length?`Read ${comments.length} comments`:'Could not read any comments, check the format'):'';
+  const total=num('nWin')+num('nAlt');
+  const done=winners.length>=total;
+  $('go').disabled=spinning||!pool.length||done;
+  $('go').textContent=done&&winners.length?'All winners drawn':winners.length===0?'Find a winner':winners.length<num('nWin')?`Draw winner ${winners.length+1}`:`Draw backup ${winners.length-num('nWin')+1}`;
+  $('copy').disabled=$('reset').disabled=!winners.length||spinning;
+  $('back').disabled=spinning;
+  $('toStage').disabled=!pool.length&&!winners.length;
+  $('readyMsg').textContent=pool.length||winners.length?`${people.filter(p=>p.ok).length} qualified people. Open the draw screen when you go live.`:'Load comments to unlock the draw screen.';
+  $('svSub').innerHTML=`<b>${pool.length}</b> ${winners.length?'entries left':'entries'} from <b>${people.filter(p=>p.ok).length}</b> qualified people, ${comments.length} comments`;
+  $('empty').hidden=!!pool.length||!!winners.length;
+  if(!spinning)fillTrack();
+  renderList();
+}
+
+function fillTrack(centerUser){
+  const t=$('track');
+  if(!pool.length&&!centerUser){t.innerHTML='';return}
+  const src=pool.length?pool:[{u:centerUser}];
+  const items=Array.from({length:14},(_,i)=>i===7&&centerUser?{u:centerUser}:src[rnd(src.length)]);
+  t.innerHTML=items.map(p=>`<div class="tile">${av(p.u)}<div>@${esc(p.u)}</div></div>`).join('');
+  const w=$('reel').clientWidth;t.style.transition='none';t.style.transform=`translateX(${w/2-(7*124+56)}px)`;
+}
+
+function renderList(){
+  const q=$('q').value.trim().toLowerCase().replace(/^@/,'');
+  const won=new Map(winners.map((w,i)=>[w.u,i]));
+  const rows=people.filter(p=>(filter==='all'||(filter==='ok')===p.ok)&&(!q||p.u.includes(q))).slice(0,400);
+  $('plist').innerHTML=rows.length?rows.map(p=>`<div class="p">${av(p.u)}<div><b>@${esc(p.u)}</b><small>${p.all.length} comment${p.all.length==1?'':'s'}, ${p.tagSet.size} friend${p.tagSet.size==1?'':'s'} tagged${$('multi').checked&&p.ok?`, ${Math.max(1,Math.floor(p.tagSet.size/2))} entr${Math.max(1,Math.floor(p.tagSet.size/2))==1?'y':'ies'}`:''}</small></div><span class="st ${p.ok?'ok':'no'}">${won.has(p.u)?'Winner':p.ok?'Qualified':esc(p.why)}</span></div>`).join(''):`<p class="hint">${people.length?'No one matches.':'Participants show up here once comments are loaded.'}</p>`;
+}
+
+function label(i){const n=num('nWin');return i<n?(n>1?`Winner ${i+1}`:'Winner'):`Backup ${i-n+1}`}
+function renderWins(){
+  $('wins').innerHTML=winners.map((w,i)=>`<div class="win ${i<num('nWin')?'main':''} ${w.s||''}">${av(w.u)}<div class="wtx"><div class="tag">${label(i)}${w.s==='ok'?' · Story share confirmed':w.s==='no'?' · No story share':''}</div><h3><a href="${plat.get(w.u)==='tiktok'?`https://www.tiktok.com/@${encodeURIComponent(w.u)}`:`https://www.instagram.com/${encodeURIComponent(w.u)}/`}" target="_blank" rel="noopener">@${esc(w.u)}</a></h3></div><div class="wact">${plat.get(w.u)==='tiktok'?`<a class="chk" href="https://www.tiktok.com/@${encodeURIComponent(w.u)}" target="_blank" rel="noopener">Open TikTok profile</a>`:`<a class="chk" href="https://ig.me/m/${encodeURIComponent(w.u)}" target="_blank" rel="noopener">Check story share</a>`}<button class="mk" data-i="${i}" data-s="ok" aria-pressed="${w.s==='ok'}" aria-label="Shared">✓</button><button class="mk" data-i="${i}" data-s="no" aria-pressed="${w.s==='no'}" aria-label="Did not share">✕</button></div></div>`).join('');
+}
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+async function draw(){
+  if(spinning||!pool.length)return;
+  spinning=true;render();
+  const pick=pool[rnd(pool.length)];
+  const c=pick.good[rnd(pick.good.length)];
+  if(!reduce){$('cd').hidden=false;for(const n of [3,2,1]){const b=$('cdn');b.textContent=n;b.style.animation='none';b.offsetWidth;b.style.animation='';await sleep(800)}$('cd').hidden=true}
+  const N=70,W=124,t=$('track');
+  const items=Array.from({length:N},(_,i)=>i===N-5?pick:pool[rnd(pool.length)]);
+  t.innerHTML=items.map(p=>`<div class="tile">${av(p.u)}<div>@${esc(p.u)}</div></div>`).join('');
+  const w=$('reel').clientWidth;
+  t.style.transition='none';t.style.transform=`translateX(${w/2-(2*W+56)}px)`;t.offsetWidth;
+  const jitter=(rnd(60)-30);
+  t.style.transition=reduce?'none':'transform 5.2s cubic-bezier(.12,.72,.08,1)';
+  t.style.transform=`translateX(${w/2-((N-5)*W+56)+jitter}px)`;
+  await sleep(reduce?50:5400);
+  t.style.transition='transform .4s ease-out';t.style.transform=`translateX(${w/2-((N-5)*W+56)}px)`;
+  await sleep(450);
+  winners.push({u:pick.u,c,n:pick.tagSet.size,k:pick.all.length});
+  spinning=false;renderWins();compute();fillTrack(pick.u);confetti(winners.length<=num('nWin'));
+}
+
+function confetti(big){
+  if(reduce)return;
+  const cv=$('fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#e8336f','#ff7a45','#ffc23d','#a52ccf','#ffffff','#17a26a'];
+  const ps=Array.from({length:big?220:90},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:Math.random()*8+5,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[rnd(cols.length)]}));
+  let f=0;
+  (function tick(){x.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++f<200)requestAnimationFrame(tick);else x.clearRect(0,0,cv.width,cv.height)})();
+}
+
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2200)}
+
+$('clear').onclick=()=>{$('raw').value='';compute()};
+$('reset').onclick=()=>{winners=[];renderWins();compute();toast('Winners cleared')};
+$('go').onclick=draw;
+$('wins').addEventListener('click',e=>{const b=e.target.closest('.mk');if(!b)return;const w=winners[+b.dataset.i];w.s=w.s===b.dataset.s?'':b.dataset.s;renderWins()});
+const showStage=on=>{$('sv').hidden=!on;document.body.style.overflow=on?'hidden':'';if(on){$('sv').scrollTop=0;fillTrack(winners.length?winners[winners.length-1].u:undefined)}};
+$('toStage').onclick=()=>showStage(true);
+$('back').onclick=()=>{if(!spinning)showStage(false)};
+$('fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){toast('Full screen is not available here')}};
+document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+$('copy').onclick=async()=>{
+  const link=$('links').value.trim().split(/\s+/).join('\n');
+  const txt=`Giveaway results${link?'\n'+link:''}\n${new Date().toLocaleString()}\n${people.filter(p=>p.ok).length} qualified people from ${comments.length} comments\n\n`+winners.map((w,i)=>`${label(i)}: @${w.u}${w.s==='ok'?' (story share confirmed)':w.s==='no'?' (no story share)':''}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Results copied')}catch(e){toast('Copy was blocked by the browser')}
+};
+document.querySelectorAll('.step').forEach(s=>{const i=$(s.dataset.for),[m,p]=s.querySelectorAll('button');m.onclick=()=>{i.value=Math.max(+i.min,(+i.value||0)-1);i.dispatchEvent(new Event('input'))};p.onclick=()=>{i.value=(+i.value||0)+1;i.dispatchEvent(new Event('input'))}});
+['raw','host','minTags','minCom','nWin','nAlt','kw','excl'].forEach(id=>$(id).addEventListener('input',()=>{if(!spinning)compute()}));
+['multi','group','noHostTag'].forEach(id=>$(id).addEventListener('change',compute));
+['nWin','nAlt'].forEach(id=>$(id).addEventListener('input',renderWins));
+$('q').addEventListener('input',renderList);
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;$('tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('tabs').addEventListener('click',renderList);
+const ro=new ResizeObserver(()=>{if(!spinning)fillTrack(winners.length?winners[winners.length-1].u:undefined)});ro.observe($('reel'));
+const store=(k,v)=>{try{v===undefined?0:localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
+$('code').value=store('gwp_code')||'';$('links').value=store('gwp_links')||'';
+$('code').addEventListener('input',()=>store('gwp_code',$('code').value));
+$('links').addEventListener('input',()=>store('gwp_links',$('links').value));
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-access-code':$('code').value,...(opts.headers||{})}});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(j.error||('Server error '+r.status));
+  return j;
+}
+const PL={instagram:'Instagram',tiktok:'TikTok'};
+function showRuns(runs){$('runs').innerHTML=runs.map(r=>`<div class="run"><div><b>${PL[r.platform]||'Link'}</b> <span>${esc(r.url)}</span></div><div class="${r.error||r.status==='FAILED'||r.status==='ABORTED'||r.status==='TIMED-OUT'?'bad':r.done?'ok':''}">${esc(r.error?r.error:r.done?`${r.got} comments loaded`:`${r.status==='SUCCEEDED'?'Finishing':'Loading'}, ${r.count||0} so far`)}</div></div>`).join('')}
+$('load').onclick=async()=>{
+  const urls=$('links').value.split(/\s+/).filter(u=>/^https?:\/\//i.test(u));
+  if(!urls.length){$('loadMsg').textContent='Paste at least one Instagram or TikTok link.';return}
+  $('load').disabled=true;$('loadMsg').textContent='Starting…';
+  try{
+    const {runs}=await api('/api/start',{method:'POST',body:JSON.stringify({urls})});
+    showRuns(runs);$('loadMsg').textContent='Collecting comments. Big posts can take a few minutes.';
+    const live=runs.filter(r=>r.id);
+    while(live.some(r=>!r.done&&!r.error)){
+      await sleep(4000);
+      const st=await api('/api/status?ids='+live.filter(r=>!r.done&&!r.error).map(r=>r.id).join(','));
+      for(const s of st.runs){const r=live.find(x=>x.id===s.id);r.status=s.status;r.count=s.count;
+        if(s.status==='SUCCEEDED'){const {comments:c}=await api(`/api/comments?id=${r.id}&platform=${r.platform}`);r.items=c;r.got=c.length;r.done=true}
+        else if(['FAILED','ABORTED','TIMED-OUT','ERROR'].includes(s.status))r.error='Could not load this post ('+s.status.toLowerCase()+')';}
+      showRuns(runs);
+    }
+    const seen=new Set();loaded=[];
+    for(const r of live)for(const c of r.items||[]){const k=c.id||(c.u+'|'+c.t);if(seen.has(k))continue;seen.add(k);loaded.push({u:c.u,t:c.t||''});if(c.pic&&!pics.has(c.u))pics.set(c.u,c.pic);if(!plat.has(c.u))plat.set(c.u,r.platform)}
+    $('loadMsg').textContent=`Done: ${loaded.length} comments from ${new Set(loaded.map(c=>c.u)).size} people.`;
+    compute();
+  }catch(e){$('loadMsg').textContent=e.message}
+  $('load').disabled=false;
+};
+compute();
+}
+</script>
+</body>
+</html>
