@@ -1,0 +1,8 @@
+{
+  "name": "giveaway-winner-picker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Paste an Instagram or TikTok link, load every comment with profile photos, and draw a winner.",
+  "engines": { "node": ">=20" }
+}
