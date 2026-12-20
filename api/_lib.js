@@ -2,7 +2,8 @@
 // Env vars (set in Vercel > Project > Settings > Environment Variables):
 //   APIFY_TOKEN       required, your Apify API token
 //   APP_ACCESS_CODE   optional but recommended, a code you type on the page so strangers can't spend your Apify credit
-//   IG_ACTOR          optional, default apify~instagram-comment-scraper
+//   IG_ACTOR          optional, default apidojo~instagram-comments-scraper-api (pages through every comment;
+//                     needs a paid Apify plan, free accounts are capped at 10 comments per run)
 //   TT_ACTOR          optional, default clockworks~tiktok-comments-scraper
 //   MAX_COMMENTS      optional, default 5000 per post
 //   APIFY_BASE        optional, only for local testing
@@ -35,14 +36,16 @@ export function platformOf(url) {
 
 export function actorFor(platform) {
   return platform === 'instagram'
-    ? (process.env.IG_ACTOR || 'apify~instagram-comment-scraper')
+    ? (process.env.IG_ACTOR || 'apidojo~instagram-comments-scraper-api')
     : (process.env.TT_ACTOR || 'clockworks~tiktok-comments-scraper');
 }
 
 export function inputFor(platform, url) {
   const max = parseInt(process.env.MAX_COMMENTS || '5000', 10);
   return platform === 'instagram'
-    ? { directUrls: [url], resultsLimit: max, includeNestedComments: false, isNewestComments: false }
+    ? { startUrls: [url], maxCommentsPerPost: max, maxItems: max, maxRepliesPerComment: 0, deduplicateResults: true,
+        // same limits for the older apify~instagram-comment-scraper, if IG_ACTOR points back to it
+        directUrls: [url], resultsLimit: max, includeNestedComments: false, isNewestComments: false }
     : { postURLs: [url], commentsPerPost: max, maxRepliesPerComment: 0 };
 }
 
@@ -68,9 +71,9 @@ export function normalize(platform, it) {
   if (platform === 'instagram') {
     return {
       id: String(it.id || it.pk || ''),
-      u: pick(it.ownerUsername, it.owner && it.owner.username, it.username).toLowerCase(),
-      t: pick(it.text, it.comment),
-      pic: pick(it.ownerProfilePicUrl, it.owner && (it.owner.profile_pic_url || it.owner.profilePicUrl), it.profilePicUrl),
+      u: pick(it.ownerUsername, it.owner && it.owner.username, it.user && it.user.username, it.username).toLowerCase(),
+      t: pick(it.text, it.message, it.comment),
+      pic: pick(it.ownerProfilePicUrl, it.owner && (it.owner.profile_pic_url || it.owner.profilePicUrl), it.user && (it.user.profilePicUrl || it.user.profile_pic_url), it.profilePicUrl),
     };
   }
   return {
