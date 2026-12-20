@@ -72,12 +72,14 @@ textarea.in{min-height:190px;resize:vertical;font-size:15px;line-height:1.45}
 .sw{appearance:none;width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:.2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sw:checked{background:var(--pink)}.sw:checked::after{left:23px}
+.per{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mute)}
+.step.mini{display:inline-flex;width:auto}.step.mini button{width:40px;height:40px;font-size:20px}.step.mini input{width:44px;flex:none;font-size:16px}
 </style>
 <main class="wrap">
 <div>
   <section class="card">
     <h2><span class="num">1</span>Your posts</h2>
-    <p class="mix">Posted on both? Add up to 3 links and mix <b>Instagram</b> and <b>TikTok</b> in one giveaway. Comments are combined, and each person's tags add up across all the posts.</p>
+    <p class="mix">Mix and match <b>Instagram</b> and <b>TikTok</b> in one giveaway. Comments from both posts are combined, and each person's tags add up across both.</p>
     <label for="link0">Post link</label>
     <div id="linkRows"></div>
     <button class="addl" id="addLink" type="button">+ Add another link</button>
@@ -109,13 +111,13 @@ textarea.in{min-height:190px;resize:vertical;font-size:15px;line-height:1.45}
       <div><label>Backup winners</label><div class="step" data-for="nAlt"><button aria-label="Less">−</button><input id="nAlt" type="number" min="0" value="3" inputmode="numeric"><button aria-label="More">+</button></div></div>
     </div>
     <div class="grid2" style="margin-top:14px">
-      <div><label for="kw">Required word or hashtag (optional)</label><input class="in" id="kw" placeholder="#katygiveaway"></div>
+      <div><label for="kw">Required word or hashtag (optional)</label><input class="in" id="kw" placeholder="#examplegiveaway"></div>
       <div><label for="excl">Exclude accounts (optional)</label><input class="in" id="excl" placeholder="brandaccount, mybestie"></div>
     </div>
     <div style="margin-top:12px">
-      <div class="tog"><span>Every 2 different friends tagged is 1 entry<small>Tagging 6 different friends gives 3 entries. Everyone who qualifies gets at least 1. Off means one entry per person.</small></span><input type="checkbox" class="sw" id="multi" checked aria-label="Every 2 different friends tagged is 1 entry"></div>
-      <div class="tog"><span>Add up tags across all their comments<small>Friends tagged in different comments by the same person count together. A friend tagged twice counts once.</small></span><input type="checkbox" class="sw" id="group" checked aria-label="Add up tags across all their comments"></div>
-      <div class="tog"><span>Tags of your accounts or excluded accounts do not count<small>Tagging you or the brand does not count as tagging a friend</small></span><input type="checkbox" class="sw" id="noHostTag" checked aria-label="Tags cannot be your account"></div>
+      <div class="tog"><span>More friends tagged, more entries<small id="multiNote"></small><span class="per" id="perRow">1 entry for every <span class="step mini" data-for="perEntry"><button aria-label="Less">−</button><input id="perEntry" type="number" min="1" value="2" inputmode="numeric" aria-label="Friends tagged per entry"><button aria-label="More">+</button></span> different friends tagged</span></span><input type="checkbox" class="sw" id="multi" checked aria-label="More friends tagged, more entries"></div>
+      <div class="tog"><span>Count tags from all of a person's comments<small>If someone tags one friend per comment, their comments add up. Tagging the same friend again doesn't count twice for that person. Off means each comment has to meet the minimum on its own.</small></span><input type="checkbox" class="sw" id="group" checked aria-label="Add up tags across all their comments"></div>
+      <div class="tog"><span>Ignore tags of your own account<small>If someone tags you (or an account you excluded), that tag doesn't count as tagging a friend.</small></span><input type="checkbox" class="sw" id="noHostTag" checked aria-label="Tags cannot be your account"></div>
       <div class="tog"><span>Check story share for winners<small>Adds a button on each winner to open your Instagram chat with them, plus ✓ and ✕ to mark if they shared your video.</small></span><input type="checkbox" class="sw" id="story" aria-label="Check story share for winners"></div>
     </div>
   </section>
@@ -288,6 +290,8 @@ function parse(text){
 
 let loaded=[],pics=new Map(),plat=new Map(),comments=[],people=[],pool=[],winners=[],spinning=false,filter='all';
 const num=id=>Math.max(+$(id).min||0,parseInt($(id).value)||0);
+const entriesFor=p=>$('multi').checked?Math.max(1,Math.floor(p.tagSet.size/Math.max(1,num('perEntry')))):1;
+function multiText(){const k=Math.max(1,num('perEntry'));$('perRow').hidden=!$('multi').checked;$('multiNote').textContent=$('multi').checked?`Tagging ${k*3} different friends gives 3 entries. Everyone who qualifies gets at least 1.`:'Off: one entry per person, no matter how many friends they tag.'}
 
 function compute(){
   comments=loaded.concat(parse($('raw').value));
@@ -324,7 +328,7 @@ function compute(){
   });
   const won=new Set(winners.map(w=>w.u));
   pool=[];
-  for(const p of people)if(p.ok&&!won.has(p.u)){const n=$('multi').checked?Math.max(1,Math.floor(p.tagSet.size/2)):1;for(let k=0;k<n;k++)pool.push(p)}
+  for(const p of people)if(p.ok&&!won.has(p.u)){const n=entriesFor(p);for(let k=0;k<n;k++)pool.push(p)}
   render();
 }
 
@@ -359,7 +363,7 @@ function renderList(){
   const q=$('q').value.trim().toLowerCase().replace(/^@/,'');
   const won=new Map(winners.map((w,i)=>[w.u,i]));
   const rows=people.filter(p=>(filter==='all'||(filter==='ok')===p.ok)&&(!q||p.u.includes(q))).slice(0,400);
-  $('plist').innerHTML=rows.length?rows.map(p=>`<div class="p">${av(p.u)}<div><b>@${esc(p.u)}</b><small>${p.all.length} comment${p.all.length==1?'':'s'}, ${p.tagSet.size} friend${p.tagSet.size==1?'':'s'} tagged${$('multi').checked&&p.ok?`, ${Math.max(1,Math.floor(p.tagSet.size/2))} entr${Math.max(1,Math.floor(p.tagSet.size/2))==1?'y':'ies'}`:''}</small></div><span class="st ${p.ok?'ok':'no'}">${won.has(p.u)?'Winner':p.ok?'Qualified':esc(p.why)}</span></div>`).join(''):`<p class="hint">${people.length?'No one matches.':'Participants show up here once comments are loaded.'}</p>`;
+  $('plist').innerHTML=rows.length?rows.map(p=>`<div class="p">${av(p.u)}<div><b>@${esc(p.u)}</b><small>${p.all.length} comment${p.all.length==1?'':'s'}, ${p.tagSet.size} friend${p.tagSet.size==1?'':'s'} tagged${$('multi').checked&&p.ok?`, ${entriesFor(p)} entr${entriesFor(p)==1?'y':'ies'}`:''}</small></div><span class="st ${p.ok?'ok':'no'}">${won.has(p.u)?'Winner':p.ok?'Qualified':esc(p.why)}</span></div>`).join(''):`<p class="hint">${people.length?'No one matches.':'Participants show up here once comments are loaded.'}</p>`;
 }
 
 function label(i){const n=num('nWin');return i<n?(n>1?`Winner ${i+1}`:'Winner'):`Backup ${i-n+1}`}
@@ -424,16 +428,17 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(txt);toast('Results copied')}catch(e){toast('Copy was blocked by the browser')}
 };
 document.querySelectorAll('.step').forEach(s=>{const i=$(s.dataset.for),[m,p]=s.querySelectorAll('button');m.onclick=()=>{i.value=Math.max(+i.min,(+i.value||0)-1);i.dispatchEvent(new Event('input'))};p.onclick=()=>{i.value=(+i.value||0)+1;i.dispatchEvent(new Event('input'))}});
-['raw','minTags','minCom','nWin','nAlt','kw','excl'].forEach(id=>$(id).addEventListener('input',()=>{if(!spinning)compute()}));
+['raw','minTags','minCom','nWin','nAlt','kw','excl','perEntry'].forEach(id=>$(id).addEventListener('input',()=>{if(!spinning)compute()}));
 ['multi','group','noHostTag'].forEach(id=>$(id).addEventListener('change',compute));
 $('story').addEventListener('change',renderWins);
+['multi','perEntry'].forEach(id=>$(id).addEventListener(id==='multi'?'change':'input',multiText));multiText();
 ['nWin','nAlt'].forEach(id=>$(id).addEventListener('input',renderWins));
 $('q').addEventListener('input',renderList);
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;$('tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('tabs').addEventListener('click',renderList);
 const ro=new ResizeObserver(()=>{if(!spinning)fillTrack(winners.length?winners[winners.length-1].u:undefined)});ro.observe($('reel'));
 const store=(k,v)=>{try{v===undefined?0:localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
-const MAXL=3;
+const MAXL=2;
 let linkVals=(()=>{try{const v=JSON.parse(store('gwp_links2')||'null');if(Array.isArray(v)&&v.length)return v.slice(0,MAXL).map(String)}catch(e){}const o=(store('gwp_links')||'').split(/\s+/).filter(Boolean).slice(0,MAXL);return o.length?o:['']})();
 const saveLinks=()=>store('gwp_links2',JSON.stringify(linkVals));
 const BADGE={instagram:['ig','✓ Instagram'],tiktok:['tt','✓ TikTok']};
