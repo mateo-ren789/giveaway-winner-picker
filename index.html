@@ -77,9 +77,10 @@ textarea.in{min-height:190px;resize:vertical;font-size:15px;line-height:1.45}
 <div>
   <section class="card">
     <h2><span class="num">1</span>Your posts</h2>
-    <p class="mix">You can mix <b>Instagram</b> and <b>TikTok</b> links in the same giveaway. Comments from every post are combined, and each person's tags add up across all of them.</p>
-    <label for="links">Post links, one per line</label>
-    <textarea class="in" id="links" style="min-height:110px" placeholder="https://www.instagram.com/reel/...&#10;https://www.tiktok.com/@you/video/..."></textarea>
+    <p class="mix">Posted on both? Add up to 3 links and mix <b>Instagram</b> and <b>TikTok</b> in one giveaway. Comments are combined, and each person's tags add up across all the posts.</p>
+    <label for="link0">Post link</label>
+    <div id="linkRows"></div>
+    <button class="addl" id="addLink" type="button">+ Add another link</button>
     <div class="owners" id="owners" hidden><div class="olbl">Posted by, left out of the draw automatically</div><div class="olist" id="ownerList"></div></div>
     <div class="row"><button class="go" id="load" style="margin-top:4px">Load comments</button></div>
     <div id="loadMsg" class="hint" aria-live="polite"></div>
@@ -87,6 +88,13 @@ textarea.in{min-height:190px;resize:vertical;font-size:15px;line-height:1.45}
   </section>
 <style>.runs{display:grid;gap:8px;margin-top:10px}.run{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}.run b{font-weight:700}.run span{color:var(--mute);overflow-wrap:anywhere}.run .ok{color:var(--ok)}.run .bad{color:var(--bad)}
 .mix{background:light-dark(#fff1f5,#2c1421);border-radius:14px;padding:10px 14px;font-size:14px;margin:0 0 14px}.mix b{color:var(--pink)}
+.lrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}.lin{position:relative;flex:1}.lin .in{padding-right:128px}
+.pbadge{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;pointer-events:none;display:none;white-space:nowrap}
+.pbadge.ig{display:inline-block;color:#fff;background:linear-gradient(45deg,#f9a03f,#e1306c 55%,#833ab4)}
+.pbadge.tt{display:inline-block;color:#fff;background:#111;box-shadow:2px 2px 0 #fe2c55,-2px -2px 0 #25f4ee}
+.pbadge.bad{display:inline-block;color:var(--bad);background:rgba(210,58,58,.12)}
+.lrm{width:46px;height:46px;flex:none;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:22px;line-height:1;color:var(--mute)}.lrm:hover{border-color:var(--pink);color:var(--pink)}
+.addl{width:100%;min-height:44px;padding:0 16px;border-radius:14px;border:1.5px dashed var(--line);background:none;font-weight:700;color:var(--pink)}.addl:hover{border-color:var(--pink)}
 .owners{margin-top:12px}.olbl{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:8px}.olist{display:flex;flex-wrap:wrap;gap:8px}
 .own{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;font-size:14px;font-weight:700;min-height:44px}
 .own .av{width:36px;height:36px;padding:2px;flex:none}.own .av i{font-size:13px;border-width:2px}.own small{font-weight:600;color:var(--mute);font-size:12px}
@@ -411,7 +419,7 @@ document.addEventListener('mousemove',e=>{
   else if(bar.classList.contains('show')&&!barT)barT=setTimeout(()=>{bar.classList.remove('show');barT=null},1200);
 });
 $('copy').onclick=async()=>{
-  const link=$('links').value.trim().split(/\s+/).join('\n');
+  const link=linkList().join('\n');
   const txt=`Giveaway results${link?'\n'+link:''}\n${new Date().toLocaleString()}\n${people.filter(p=>p.ok).length} qualified people from ${comments.length} comments\n\n`+winners.map((w,i)=>`${label(i)}: @${w.u}${$('story').checked?(w.s==='ok'?' (story share confirmed)':w.s==='no'?' (no story share)':''):''}`).join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Results copied')}catch(e){toast('Copy was blocked by the browser')}
 };
@@ -425,11 +433,21 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.d
 $('tabs').addEventListener('click',renderList);
 const ro=new ResizeObserver(()=>{if(!spinning)fillTrack(winners.length?winners[winners.length-1].u:undefined)});ro.observe($('reel'));
 const store=(k,v)=>{try{v===undefined?0:localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
-$('links').value=store('gwp_links')||'';
+const MAXL=3;
+let linkVals=(()=>{try{const v=JSON.parse(store('gwp_links2')||'null');if(Array.isArray(v)&&v.length)return v.slice(0,MAXL).map(String)}catch(e){}const o=(store('gwp_links')||'').split(/\s+/).filter(Boolean).slice(0,MAXL);return o.length?o:['']})();
+const saveLinks=()=>store('gwp_links2',JSON.stringify(linkVals));
+const BADGE={instagram:['ig','✓ Instagram'],tiktok:['tt','✓ TikTok']};
+function paintBadges(){document.querySelectorAll('#linkRows input').forEach(inp=>{const v=inp.value.trim(),b=inp.nextElementSibling,p=v?platOf(v):null,[c,t]=p?BADGE[p]:v?['bad','Not supported']:['',''];b.className='pbadge '+c;b.textContent=t})}
+function renderLinkRows(focus){
+  $('linkRows').innerHTML=linkVals.map((v,i)=>`<div class="lrow"><div class="lin"><input class="in" id="link${i}" type="url" inputmode="url" autocomplete="off" data-i="${i}" placeholder="${i?'Paste another link':'Paste your Instagram or TikTok link'}" value="${esc(v)}" aria-label="Post link ${i+1}"><span class="pbadge"></span></div>${i?`<button class="lrm" type="button" data-i="${i}" aria-label="Remove link ${i+1}">×</button>`:''}</div>`).join('');
+  $('addLink').hidden=linkVals.length>=MAXL;
+  paintBadges();
+  if(focus!=null)$('link'+focus)?.focus();
+}
 const owners=new Map();
 try{for(const [k,v] of Object.entries(JSON.parse(store('gwp_owners')||'{}')))if(v&&v.u){owners.set(k,{...v,state:'ok'});if(v.pic)pics.set(v.u,v.pic)}}catch(e){}
 const platOf=u=>/tiktok\.com/i.test(u)?'tiktok':/instagram\.com/i.test(u)?'instagram':null;
-const linkList=()=>[...new Set($('links').value.split(/\s+/).filter(u=>/^https?:\/\//i.test(u)&&platOf(u)))];
+const linkList=()=>[...new Set(linkVals.map(u=>u.trim()).filter(u=>/^https?:\/\//i.test(u)&&platOf(u)))];
 function ownerHandles(){const s=new Set();for(const u of linkList()){const o=owners.get(u);if(o&&o.u)s.add(o.u)}return s}
 function saveOwners(){const o={};owners.forEach((v,k)=>{if(v.state==='ok'&&v.u)o[k]={platform:v.platform,u:v.u,pic:v.pic||''}});store('gwp_owners',JSON.stringify(o))}
 function renderOwners(){
@@ -452,7 +470,14 @@ function resolveOwners(){
   renderOwners();compute();
 }
 let ownT;
-$('links').addEventListener('input',()=>{store('gwp_links',$('links').value);clearTimeout(ownT);ownT=setTimeout(resolveOwners,900)});
+const linksChanged=()=>{saveLinks();paintBadges();clearTimeout(ownT);ownT=setTimeout(resolveOwners,900)};
+$('linkRows').addEventListener('input',e=>{const inp=e.target.closest('input');if(!inp)return;const i=+inp.dataset.i,parts=inp.value.trim().split(/\s+/).filter(u=>/^https?:\/\//i.test(u));
+  if(parts.length>1){linkVals.splice(i,1,...parts);linkVals=[...new Set(linkVals.filter((v,k)=>v||k===0))].slice(0,MAXL);renderLinkRows(Math.min(linkVals.length-1,i+parts.length-1))}
+  else linkVals[i]=inp.value;
+  linksChanged()});
+$('linkRows').addEventListener('click',e=>{const b=e.target.closest('.lrm');if(!b)return;linkVals.splice(+b.dataset.i,1);if(!linkVals.length)linkVals=[''];renderLinkRows();linksChanged()});
+$('addLink').onclick=()=>{if(linkVals.length>=MAXL)return;linkVals.push('');renderLinkRows(linkVals.length-1);saveLinks()};
+renderLinkRows();
 async function api(path,opts={}){
   const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});
   let j={};try{j=await r.json()}catch(e){}
@@ -463,7 +488,7 @@ const PL={instagram:'Instagram',tiktok:'TikTok'};
 function showRuns(runs){$('runs').innerHTML=runs.map(r=>`<div class="run"><div><b>${PL[r.platform]||'Link'}</b> <span>${esc(r.url)}</span></div><div class="${r.error||r.status==='FAILED'||r.status==='ABORTED'||r.status==='TIMED-OUT'?'bad':r.done?'ok':''}">${esc(r.error?r.error:r.done?`${r.got} comments loaded`:`${r.status==='SUCCEEDED'?'Finishing':'Loading'}, ${r.count||0} so far`)}</div></div>`).join('')}
 $('load').onclick=async()=>{
   resolveOwners();
-  const urls=$('links').value.split(/\s+/).filter(u=>/^https?:\/\//i.test(u));
+  const urls=linkList();
   if(!urls.length){$('loadMsg').textContent='Paste at least one Instagram or TikTok link.';return}
   $('load').disabled=true;$('loadMsg').textContent='Starting…';
   try{
