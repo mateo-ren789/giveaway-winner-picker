@@ -38,7 +38,7 @@ button{cursor:pointer}
       <div class="logo" aria-hidden="true">
         <svg width="30" height="30" viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8336f"/><stop offset="1" stop-color="#ff7a45"/></linearGradient></defs><path fill="url(#g)" d="M20 7h-2.2A3 3 0 0 0 12 4.2 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h.5v7a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7h.5a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Zm-5-1a1 1 0 1 1 0 2h-2a2 2 0 0 1 2-2Zm-6 0a2 2 0 0 1 2 2H9a1 1 0 1 1 0-2Zm2 14H6.5v-8H11Zm0-10H5V9h6Zm6.5 10H13v-8h4.5Zm1.5-10h-6V9h6Z"/></svg>
       </div>
-      <div><h1>Giveaway winner picker</h1><p>Paste your post links, set your rules, draw a fair winner.</p></div>
+      <div><h1>Giveaway winner picker</h1><p>Paste Instagram and TikTok links, set your rules, draw a fair winner.</p></div>
     </div>
     <span class="pill" id="hdrStat">Paste a link to start</span>
   </div>
@@ -77,31 +77,23 @@ textarea.in{min-height:190px;resize:vertical;font-size:15px;line-height:1.45}
 <div>
   <section class="card">
     <h2><span class="num">1</span>Your posts</h2>
-    <label for="links">Instagram or TikTok links, one per line</label>
+    <p class="mix">You can mix <b>Instagram</b> and <b>TikTok</b> links in the same giveaway. Comments from every post are combined, and each person's tags add up across all of them.</p>
+    <label for="links">Post links, one per line</label>
     <textarea class="in" id="links" style="min-height:110px" placeholder="https://www.instagram.com/reel/...&#10;https://www.tiktok.com/@you/video/..."></textarea>
-    <div class="grid2" style="margin-top:14px">
-      <div><label for="host">Your accounts (excluded)</label><input class="in" id="host" placeholder="yourhandle, otherhandle"></div>
-      <div><label for="code">Access code</label><input class="in" id="code" type="password" autocomplete="off" placeholder="The code you set in Vercel"></div>
-    </div>
+    <div class="owners" id="owners" hidden><div class="olbl">Posted by, left out of the draw automatically</div><div class="olist" id="ownerList"></div></div>
     <div class="row"><button class="go" id="load" style="margin-top:4px">Load comments</button></div>
     <div id="loadMsg" class="hint" aria-live="polite"></div>
     <div id="runs" class="runs"></div>
   </section>
-<style>.runs{display:grid;gap:8px;margin-top:10px}.run{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}.run b{font-weight:700}.run span{color:var(--mute);overflow-wrap:anywhere}.run .ok{color:var(--ok)}.run .bad{color:var(--bad)}</style>
+<style>.runs{display:grid;gap:8px;margin-top:10px}.run{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}.run b{font-weight:700}.run span{color:var(--mute);overflow-wrap:anywhere}.run .ok{color:var(--ok)}.run .bad{color:var(--bad)}
+.mix{background:light-dark(#fff1f5,#2c1421);border-radius:14px;padding:10px 14px;font-size:14px;margin:0 0 14px}.mix b{color:var(--pink)}
+.owners{margin-top:12px}.olbl{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:8px}.olist{display:flex;flex-wrap:wrap;gap:8px}
+.own{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;font-size:14px;font-weight:700;min-height:44px}
+.own .av{width:36px;height:36px;padding:2px;flex:none}.own .av i{font-size:13px;border-width:2px}.own small{font-weight:600;color:var(--mute);font-size:12px}
+.own.busy{padding-left:14px;color:var(--mute);font-weight:600;animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}</style>
 
   <section class="card">
-    <h2><span class="num">2</span>Extra comments (optional)</h2>
-    <label for="raw">Comments</label>
-    <textarea class="in" id="raw" placeholder="Paste here. Works with comments copied straight from Instagram on desktop, or a list like:&#10;maria.style: Love this! @ana @bea&#10;jess_dallas, I want it @kim"></textarea>
-    <div class="row">
-            <button class="btn" id="clear">Clear</button>
-      <span class="hint" id="parseMsg" style="margin:0"></span>
-    </div>
-    <p class="hint">Loaded comments go straight into the draw. Use this box only to add comments by hand.</p>
-  </section>
-
-  <section class="card">
-    <h2><span class="num">3</span>Giveaway rules</h2>
+    <h2><span class="num">2</span>Giveaway rules</h2>
     <div class="grid2">
       <div><label id="lblTags">Minimum friends tagged per person</label><div class="step" data-for="minTags"><button aria-label="Less">−</button><input id="minTags" type="number" min="0" value="1" inputmode="numeric"><button aria-label="More">+</button></div></div>
       <div><label id="lblCom">Minimum comments per person</label><div class="step" data-for="minCom"><button aria-label="Less">−</button><input id="minCom" type="number" min="1" value="1" inputmode="numeric"><button aria-label="More">+</button></div></div>
@@ -115,8 +107,20 @@ textarea.in{min-height:190px;resize:vertical;font-size:15px;line-height:1.45}
     <div style="margin-top:12px">
       <div class="tog"><span>Every 2 different friends tagged is 1 entry<small>Tagging 6 different friends gives 3 entries. Everyone who qualifies gets at least 1. Off means one entry per person.</small></span><input type="checkbox" class="sw" id="multi" checked aria-label="Every 2 different friends tagged is 1 entry"></div>
       <div class="tog"><span>Add up tags across all their comments<small>Friends tagged in different comments by the same person count together. A friend tagged twice counts once.</small></span><input type="checkbox" class="sw" id="group" checked aria-label="Add up tags across all their comments"></div>
-      <div class="tog"><span>Tags cannot be your account or excluded accounts<small>Tagging you or the brand does not count as tagging a friend</small></span><input type="checkbox" class="sw" id="noHostTag" checked aria-label="Tags cannot be your account"></div>
+      <div class="tog"><span>Tags of your accounts or excluded accounts do not count<small>Tagging you or the brand does not count as tagging a friend</small></span><input type="checkbox" class="sw" id="noHostTag" checked aria-label="Tags cannot be your account"></div>
+      <div class="tog"><span>Check story share for winners<small>Adds a button on each winner to open your Instagram chat with them, plus ✓ and ✕ to mark if they shared your video.</small></span><input type="checkbox" class="sw" id="story" aria-label="Check story share for winners"></div>
     </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>Extra comments (optional)</h2>
+    <label for="raw">Comments</label>
+    <textarea class="in" id="raw" placeholder="Paste here. Works with comments copied straight from Instagram on desktop, or a list like:&#10;maria.style: Love this! @ana @bea&#10;jess_dallas, I want it @kim"></textarea>
+    <div class="row">
+            <button class="btn" id="clear">Clear</button>
+      <span class="hint" id="parseMsg" style="margin:0"></span>
+    </div>
+    <p class="hint">Loaded comments go straight into the draw. Use this box only to add comments by hand.</p>
   </section>
 </div>
 
@@ -212,11 +216,16 @@ textarea.in{min-height:190px;resize:vertical;font-size:15px;line-height:1.45}
 .sv .win{background:rgba(255,255,255,.08)}
 .sv .win.main{background:linear-gradient(120deg,rgba(232,51,111,.35),rgba(255,194,61,.25))}
 .sv .win .tag{color:#ffc23d}.sv .win p{color:#f3c9d9}
+.sv.fsm .svbar{position:fixed;top:0;left:0;right:0;z-index:45;padding:12px 18px;background:rgba(20,5,13,.88);backdrop-filter:blur(8px);transform:translateY(-105%);transition:transform .25s}
+.sv.fsm .svbar.show{transform:none}
+.hz{position:fixed;top:0;left:0;right:0;height:32px;z-index:44;display:none}.sv.fsm .hz{display:block}
+.fsnote{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:11px 20px;border-radius:999px;font-weight:600;font-size:15px;z-index:80;white-space:nowrap}
 .sv .win.main .av{width:84px;height:84px}.sv .win.main h3{font-size:clamp(22px,3.5vw,32px)}
 </style>
 <section class="sv" id="sv" hidden>
   <div class="in2">
-    <div class="svbar">
+    <div class="hz" id="hz"></div>
+    <div class="svbar" id="svbar">
       <button class="ghost" id="back">← Settings</button>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="copy" disabled>Copy results</button><button class="ghost" id="reset" disabled>Start over</button><button class="ghost" id="fs">Full screen</button></div>
     </div>
@@ -225,6 +234,7 @@ textarea.in{min-height:190px;resize:vertical;font-size:15px;line-height:1.45}
     <button class="go" id="go" disabled>Find a winner</button>
     <div class="wins" id="wins"></div>
   </div>
+  <div class="fsnote" id="fsnote" hidden>Press Esc to exit full screen</div>
 </section>
 
 <style>
@@ -273,7 +283,7 @@ const num=id=>Math.max(+$(id).min||0,parseInt($(id).value)||0);
 
 function compute(){
   comments=loaded.concat(parse($('raw').value));
-  const hosts=$('host').value.split(/[\s,]+/).map(s=>s.replace(/^@/,'').toLowerCase()).filter(Boolean);
+  const hosts=[...ownerHandles()];
   const excl=new Set($('excl').value.split(/[\s,]+/).map(s=>s.replace(/^@/,'').toLowerCase()).filter(Boolean));
   hosts.forEach(h=>excl.add(h));
   const minTags=num('minTags'),minCom=Math.max(1,num('minCom')),kw=$('kw').value.trim().toLowerCase();
@@ -346,7 +356,7 @@ function renderList(){
 
 function label(i){const n=num('nWin');return i<n?(n>1?`Winner ${i+1}`:'Winner'):`Backup ${i-n+1}`}
 function renderWins(){
-  $('wins').innerHTML=winners.map((w,i)=>`<div class="win ${i<num('nWin')?'main':''} ${w.s||''}">${av(w.u)}<div class="wtx"><div class="tag">${label(i)}${w.s==='ok'?' · Story share confirmed':w.s==='no'?' · No story share':''}</div><h3><a href="${plat.get(w.u)==='tiktok'?`https://www.tiktok.com/@${encodeURIComponent(w.u)}`:`https://www.instagram.com/${encodeURIComponent(w.u)}/`}" target="_blank" rel="noopener">@${esc(w.u)}</a></h3></div><div class="wact">${plat.get(w.u)==='tiktok'?`<a class="chk" href="https://www.tiktok.com/@${encodeURIComponent(w.u)}" target="_blank" rel="noopener">Open TikTok profile</a>`:`<a class="chk" href="https://ig.me/m/${encodeURIComponent(w.u)}" target="_blank" rel="noopener">Check story share</a>`}<button class="mk" data-i="${i}" data-s="ok" aria-pressed="${w.s==='ok'}" aria-label="Shared">✓</button><button class="mk" data-i="${i}" data-s="no" aria-pressed="${w.s==='no'}" aria-label="Did not share">✕</button></div></div>`).join('');
+  $('wins').innerHTML=winners.map((w,i)=>`<div class="win ${i<num('nWin')?'main':''} ${w.s||''}">${av(w.u)}<div class="wtx"><div class="tag">${label(i)}${$('story').checked?(w.s==='ok'?' · Story share confirmed':w.s==='no'?' · No story share':''):''}</div><h3><a href="${plat.get(w.u)==='tiktok'?`https://www.tiktok.com/@${encodeURIComponent(w.u)}`:`https://www.instagram.com/${encodeURIComponent(w.u)}/`}" target="_blank" rel="noopener">@${esc(w.u)}</a></h3></div>${$('story').checked?`<div class="wact">${plat.get(w.u)==='tiktok'?`<a class="chk" href="https://www.tiktok.com/@${encodeURIComponent(w.u)}" target="_blank" rel="noopener">Open TikTok profile</a>`:`<a class="chk" href="https://ig.me/m/${encodeURIComponent(w.u)}" target="_blank" rel="noopener">Check story share</a>`}<button class="mk" data-i="${i}" data-s="ok" aria-pressed="${w.s==='ok'}" aria-label="Shared">✓</button><button class="mk" data-i="${i}" data-s="no" aria-pressed="${w.s==='no'}" aria-label="Did not share">✕</button></div>`:''}</div>`).join('');
 }
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -390,28 +400,61 @@ $('go').onclick=draw;
 $('wins').addEventListener('click',e=>{const b=e.target.closest('.mk');if(!b)return;const w=winners[+b.dataset.i];w.s=w.s===b.dataset.s?'':b.dataset.s;renderWins()});
 const showStage=on=>{$('sv').hidden=!on;document.body.style.overflow=on?'hidden':'';if(on){$('sv').scrollTop=0;fillTrack(winners.length?winners[winners.length-1].u:undefined)}};
 $('toStage').onclick=()=>showStage(true);
-$('back').onclick=()=>{if(!spinning)showStage(false)};
+$('back').onclick=()=>{if(spinning)return;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});showStage(false)};
 $('fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){toast('Full screen is not available here')}};
-document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;$('fs').textContent=on?'Exit full screen':'Full screen';$('sv').classList.toggle('fsm',on);$('svbar').classList.remove('show');const n=$('fsnote');clearTimeout(n.t);n.hidden=!on;if(on)n.t=setTimeout(()=>n.hidden=true,3000)});
+let barT=null;
+document.addEventListener('mousemove',e=>{
+  if(!$('sv').classList.contains('fsm'))return;
+  const bar=$('svbar'),h=bar.offsetHeight;
+  if(e.clientY<32||(bar.classList.contains('show')&&e.clientY<h+16)){clearTimeout(barT);barT=null;bar.classList.add('show')}
+  else if(bar.classList.contains('show')&&!barT)barT=setTimeout(()=>{bar.classList.remove('show');barT=null},1200);
+});
 $('copy').onclick=async()=>{
   const link=$('links').value.trim().split(/\s+/).join('\n');
-  const txt=`Giveaway results${link?'\n'+link:''}\n${new Date().toLocaleString()}\n${people.filter(p=>p.ok).length} qualified people from ${comments.length} comments\n\n`+winners.map((w,i)=>`${label(i)}: @${w.u}${w.s==='ok'?' (story share confirmed)':w.s==='no'?' (no story share)':''}`).join('\n');
+  const txt=`Giveaway results${link?'\n'+link:''}\n${new Date().toLocaleString()}\n${people.filter(p=>p.ok).length} qualified people from ${comments.length} comments\n\n`+winners.map((w,i)=>`${label(i)}: @${w.u}${$('story').checked?(w.s==='ok'?' (story share confirmed)':w.s==='no'?' (no story share)':''):''}`).join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Results copied')}catch(e){toast('Copy was blocked by the browser')}
 };
 document.querySelectorAll('.step').forEach(s=>{const i=$(s.dataset.for),[m,p]=s.querySelectorAll('button');m.onclick=()=>{i.value=Math.max(+i.min,(+i.value||0)-1);i.dispatchEvent(new Event('input'))};p.onclick=()=>{i.value=(+i.value||0)+1;i.dispatchEvent(new Event('input'))}});
-['raw','host','minTags','minCom','nWin','nAlt','kw','excl'].forEach(id=>$(id).addEventListener('input',()=>{if(!spinning)compute()}));
+['raw','minTags','minCom','nWin','nAlt','kw','excl'].forEach(id=>$(id).addEventListener('input',()=>{if(!spinning)compute()}));
 ['multi','group','noHostTag'].forEach(id=>$(id).addEventListener('change',compute));
+$('story').addEventListener('change',renderWins);
 ['nWin','nAlt'].forEach(id=>$(id).addEventListener('input',renderWins));
 $('q').addEventListener('input',renderList);
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;$('tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('tabs').addEventListener('click',renderList);
 const ro=new ResizeObserver(()=>{if(!spinning)fillTrack(winners.length?winners[winners.length-1].u:undefined)});ro.observe($('reel'));
 const store=(k,v)=>{try{v===undefined?0:localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
-$('code').value=store('gwp_code')||'';$('links').value=store('gwp_links')||'';
-$('code').addEventListener('input',()=>store('gwp_code',$('code').value));
-$('links').addEventListener('input',()=>store('gwp_links',$('links').value));
+$('links').value=store('gwp_links')||'';
+const owners=new Map();
+try{for(const [k,v] of Object.entries(JSON.parse(store('gwp_owners')||'{}')))if(v&&v.u){owners.set(k,{...v,state:'ok'});if(v.pic)pics.set(v.u,v.pic)}}catch(e){}
+const platOf=u=>/tiktok\.com/i.test(u)?'tiktok':/instagram\.com/i.test(u)?'instagram':null;
+const linkList=()=>[...new Set($('links').value.split(/\s+/).filter(u=>/^https?:\/\//i.test(u)&&platOf(u)))];
+function ownerHandles(){const s=new Set();for(const u of linkList()){const o=owners.get(u);if(o&&o.u)s.add(o.u)}return s}
+function saveOwners(){const o={};owners.forEach((v,k)=>{if(v.state==='ok'&&v.u)o[k]={platform:v.platform,u:v.u,pic:v.pic||''}});store('gwp_owners',JSON.stringify(o))}
+function renderOwners(){
+  const urls=linkList();$('owners').hidden=!urls.length;
+  const seen=new Set(),chips=[];
+  for(const url of urls){const o=owners.get(url);if(!o)continue;
+    if(o.u){const k=o.platform+'|'+o.u;if(seen.has(k))continue;seen.add(k);chips.push(`<div class="own" title="Left out of the draw">${av(o.u)}<span>@${esc(o.u)}</span><small>${PL[o.platform]}</small></div>`)}
+    else chips.push(`<div class="own busy"><span>${o.state==='loading'?'Finding who posted…':'Could not find who posted this link'}</span><small>${PL[o.platform]}</small></div>`)}
+  $('ownerList').innerHTML=chips.join('');
+}
+function resolveOwners(){
+  for(const url of linkList()){
+    if(owners.has(url))continue;
+    const p=platOf(url),m=url.match(p==='tiktok'?/tiktok\.com\/@([A-Za-z0-9._]+)/i:/instagram\.com\/([A-Za-z0-9._]+)\/(?:p|reels?)\//i),quick=m?m[1].toLowerCase():'';
+    owners.set(url,{state:'loading',platform:p,u:quick});
+    api('/api/owner?url='+encodeURIComponent(url)).then(j=>{const u=(j.u||quick||'').toLowerCase();owners.set(url,{state:u?'ok':'err',platform:p,u,pic:j.pic||''});if(u&&j.pic)pics.set(u,j.pic);saveOwners()})
+      .catch(()=>owners.set(url,{state:quick?'ok':'err',platform:p,u:quick}))
+      .finally(()=>{renderOwners();compute()});
+  }
+  renderOwners();compute();
+}
+let ownT;
+$('links').addEventListener('input',()=>{store('gwp_links',$('links').value);clearTimeout(ownT);ownT=setTimeout(resolveOwners,900)});
 async function api(path,opts={}){
-  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-access-code':$('code').value,...(opts.headers||{})}});
+  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error(j.error||('Server error '+r.status));
   return j;
@@ -419,6 +462,7 @@ async function api(path,opts={}){
 const PL={instagram:'Instagram',tiktok:'TikTok'};
 function showRuns(runs){$('runs').innerHTML=runs.map(r=>`<div class="run"><div><b>${PL[r.platform]||'Link'}</b> <span>${esc(r.url)}</span></div><div class="${r.error||r.status==='FAILED'||r.status==='ABORTED'||r.status==='TIMED-OUT'?'bad':r.done?'ok':''}">${esc(r.error?r.error:r.done?`${r.got} comments loaded`:`${r.status==='SUCCEEDED'?'Finishing':'Loading'}, ${r.count||0} so far`)}</div></div>`).join('')}
 $('load').onclick=async()=>{
+  resolveOwners();
   const urls=$('links').value.split(/\s+/).filter(u=>/^https?:\/\//i.test(u));
   if(!urls.length){$('loadMsg').textContent='Paste at least one Instagram or TikTok link.';return}
   $('load').disabled=true;$('loadMsg').textContent='Starting…';
@@ -441,7 +485,7 @@ $('load').onclick=async()=>{
   }catch(e){$('loadMsg').textContent=e.message}
   $('load').disabled=false;
 };
-compute();
+resolveOwners();
 }
 </script>
 </body>
